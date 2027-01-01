@@ -130,11 +130,19 @@ namespace RetroBar.Controls
             }
         }
 
-        private void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
+        private async void NotifyIcon_OnMouseUp(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true;
             if (e.ChangedButton == MouseButton.Left)
             {
+                if (Settings.Instance.UseClassicVolumeFlyout && TrayIcon?.GUID.ToString() == NotificationArea.VOLUME_GUID && Host != null)
+                {
+                    Point topLeft = NotifyIconBorder.PointToScreen(new Point(0, 0));
+                    Point bottomRight = NotifyIconBorder.PointToScreen(new Point(NotifyIconBorder.ActualWidth, NotifyIconBorder.ActualHeight));
+                    NativeMethods.Rect icon = new((int)topLeft.X, (int)topLeft.Y, (int)bottomRight.X, (int)bottomRight.Y);
+                    if (await ClassicVolumeFlyout.ToggleAsync(icon, Host.AppBarEdge)) return;
+                }
+
                 TrayIcon?.IconMouseDown(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
             }
             TrayIcon?.IconMouseUp(e.ChangedButton, MouseHelper.GetCursorPositionParam(), System.Windows.Forms.SystemInformation.DoubleClickTime);
